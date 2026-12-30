@@ -47,7 +47,7 @@ python -m src.demo_shift
 python -m src.benchmark --runs 5
 ```
 
-No third-party dependencies: the Meko client is stdlib-only JSON-RPC over MCP streamable HTTP.
+No third-party dependencies: the Meko client is stdlib-only JSON-RPC over MCP streamable HTTP. It auto-creates the `conversation_id` Meko requires on every tool call (override with `MEKO_CONVERSATION_ID`).
 
 ## Repo layout
 
@@ -63,7 +63,14 @@ tests/               # offline tests with a fake Meko transport
 
 ## Measured results
 
-Filled in from `src/benchmark.py` runs before submission — baseline (full re-briefing per agent) vs. Meko (shared datapack), same task, same quality bar:
+Live validation against Meko Cloud (2026-12-30): `datapack_list` →
+`memory_add` (binding decision) → `context_search` from a different
+`agent_id` recalled the exact decision (marker hit, semantic score 0.68);
+the full `src.demo_shift` run (planner → executor → kill → fresh reviewer)
+resumed from shared memory and the contradiction gate **blocked** a
+proposed paid-dependency shortcut citing 3 ledger entries.
+
+Token A/B from `src/benchmark.py` runs before submission — baseline (full re-briefing per agent) vs. Meko (shared datapack), same task, same quality bar:
 
 | Metric | Baseline | With Meko |
 |---|---|---|

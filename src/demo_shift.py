@@ -44,8 +44,19 @@ def main() -> None:
 def _summarize(payload: dict) -> str:
     if not isinstance(payload, dict):
         return str(payload)[:200]
-    buckets = {k: len(v) for k, v in payload.items() if isinstance(v, list)}
-    return str(buckets or list(payload)[:5])
+    results = payload.get("results")
+    if isinstance(results, dict):  # context_search buckets
+        counts = {}
+        for bucket, items in results.items():
+            if isinstance(items, list):
+                counts[bucket] = len(items)
+            elif isinstance(items, dict):
+                counts[bucket] = sum(len(v) for v in items.values()
+                                      if isinstance(v, list))
+        return f"{counts} match={payload.get('match_quality')}"
+    if isinstance(results, list):
+        return f"{len(results)} memories"
+    return str(list(payload)[:5])
 
 
 if __name__ == "__main__":

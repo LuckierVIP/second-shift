@@ -4,8 +4,14 @@ from src.meko_client import MekoClient, _parse_mcp_body
 
 def fake_transport(payload):
     if payload.get("method") == "tools/call":
-        return {"result": {"content": [{"type": "text",
-                "text": '{"results": [{"memory": "DECISION: never pay"}]}'}]}}
+        name = payload["params"]["name"]
+        args = payload["params"]["arguments"]
+        if name == "conversation_create":
+            text = '{"id": "conv-1"}'
+        else:
+            assert args.get("conversation_id") == "conv-1", args
+            text = '{"results": [{"memory": "DECISION: never pay"}]}'
+        return {"result": {"content": [{"type": "text", "text": text}]}}
     return {"result": {}}
 
 def test_memory_search_unwraps():

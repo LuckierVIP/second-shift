@@ -21,9 +21,13 @@ class MekoError(RuntimeError):
 
 class MekoClient:
     def __init__(self, api_key: str | None = None, datapack_id: str | None = None,
-                 transport=None):
+                 transport=None, conversation_id: str | None = None):
         self.api_key = api_key or os.environ.get("MEKO_API_KEY", "")
         self.datapack_id = datapack_id or os.environ.get("MEKO_DATAPACK_ID", "")
+        # Live Meko requires conversation_id on (almost) every tool call;
+        # one is auto-created on first use when not supplied.
+        self.conversation_id = (conversation_id
+                                or os.environ.get("MEKO_CONVERSATION_ID", ""))
         self._transport = transport or self._http_transport
         self._id = 0
         self._session_id: str | None = None
@@ -67,12 +71,28 @@ class MekoClient:
         return result
 
     # -- tools -------------------------------------------------------------
+    def ensure_conversation(self, agent_id: str = "second-shift") -> str:
+        if not self.conversation_id:
+            created = self.call_tool("conversation_create", {
+                "agent_id": agent_id, "title": "Second Shift shift log"})
+            self.conversation_id = (created.get("id")
+                                    or created.get("conversation_id") or "")
+            if not self.conversation_id:
+                raise MekoError(f"conversation_create returned no id: {created}")
+        return self.conversation_id
+
     def call_tool(self, name: str, arguments: dict) -> dict:
         args = dict(arguments)
         if self.datapack_id and "datapack_id" not in args:
             args["datapack_id"] = self.datapack_id
+        if name != "conversation_create" and "conversation_id" not in args:
+            args["conversation_id"] = self.ensure_conversation(
+                args.get("agent_id") or "second-shift")
         result = self._rpc("tools/call", {"name": name, "arguments": args})
-        return _tool_payload(result)
+        payload = _tool_payload(result)
+        if isinstance(payload, dict) and payload.get("error"):
+            raise MekoError(str(payload))
+        return payload
 
     def datapack_list(self) -> dict:
         return self.call_tool("datapack_list", {})
@@ -86,12 +106,18 @@ class MekoClient:
         """Store a durable fact/decision. Stored as written; no dedup check."""
         args: dict = {"text": text, "agent_id": agent_id}
         if metadata:
-            args["metadata"] = metadata
+            # Live API validates metadata as a string, not an object.
+            args["metadata"] = json.dumps(metadata)
         return self.call_tool("memory_add", args)
 
     def memory_search(self, query: str, agent_id: str, limit: int = 10) -> dict:
         return self.call_tool("memory_search", {
             "query": query, "agent_id": agent_id, "limit": limit})
+
+    def memory_promote(self, memory_ids: list[str], agent_id: str) -> dict:
+        """Promote private memories into the datapack's shared knowledge."""
+        return self.call_tool("memory_promote", {
+            "memory_ids": memory_ids, "agent_id": agent_id})
 
 
 def _parse_mcp_body(body: str) -> dict:

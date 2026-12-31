@@ -1,0 +1,16 @@
+{
+  "measured": "2026-12-31",
+  "method": "baseline = full briefing pack (README + architecture + demo script) pasted per handoff; meko = one context_search slice (limit=5) per handoff question; tokens approx chars/4; slice counted as raw JSON including overhead",
+  "baseline_context_tokens": 1719,
+  "meko_median_context_tokens": 870,
+  "meko_min_context_tokens": 819,
+  "meko_max_context_tokens": 922,
+  "saved_pct_median": 49.4,
+  "questions": [
+    {"question": "What is the project goal and who are the agent roles?", "meko_context_tokens": 819},
+    {"question": "Which binding decisions constrain dependencies and budget?", "meko_context_tokens": 922},
+    {"question": "What is the current progress and what remains before submission?", "meko_context_tokens": 819},
+    {"question": "How does the contradiction gate decide to block a proposal?", "meko_context_tokens": 894},
+    {"question": "What must never be committed to the public repository?", "meko_context_tokens": 870}
+  ]
+}

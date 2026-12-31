@@ -44,7 +44,7 @@ export MEKO_DATAPACK_ID="<your datapack id or name>"
 python -m src.demo_shift
 
 # 3. Measure token savings: same task, with vs. without shared memory
-python -m src.benchmark --runs 5
+python -m src.benchmark --live
 ```
 
 No third-party dependencies: the Meko client is stdlib-only JSON-RPC over MCP streamable HTTP. It auto-creates the `conversation_id` Meko requires on every tool call (override with `MEKO_CONVERSATION_ID`).
@@ -70,14 +70,19 @@ the full `src.demo_shift` run (planner → executor → kill → fresh reviewer)
 resumed from shared memory and the contradiction gate **blocked** a
 proposed paid-dependency shortcut citing 3 ledger entries.
 
-Token A/B from `src/benchmark.py` runs before submission — baseline (full re-briefing per agent) vs. Meko (shared datapack), same task, same quality bar:
+Token A/B measured live 2026-12-31 (`python -m src.benchmark --live`,
+raw data in `docs/benchmark-results.json`): baseline pastes the full
+briefing pack (README + architecture + demo script) into every handoff;
+Meko answers each of 5 handoff questions with one `context_search` slice
+(limit=5), counted as raw JSON including overhead. Tokens approx chars/4.
 
 | Metric | Baseline | With Meko |
 |---|---|---|
-| Context tokens per handoff | _TBD_ | _TBD_ |
-| Re-briefing turns by human | _TBD_ | 0 |
-| Decision violations caught pre-commit | 0 | _TBD_ |
-| Resume-after-kill success | n/a | _TBD_ |
+| Context tokens per handoff | 1,719 | 870 median (819–922) |
+| Context saved per handoff | — | 49.4% |
+| Re-briefing turns by human | every handoff | 0 |
+| Decision violations caught pre-commit | 0 | gate blocked demo violation, citing ledger |
+| Resume-after-kill success | n/a | yes, fresh reviewer resumed from datapack |
 
 ## License
 

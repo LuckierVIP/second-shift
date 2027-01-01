@@ -57,6 +57,7 @@ src/agents.py        # Planner / Executor / Reviewer roles and the contradiction
 src/demo_shift.py    # end-to-end shift handoff demo
 src/benchmark.py     # token-efficiency A/B harness (baseline vs. Meko)
 docs/architecture.md # datapack design, promotion policy, trace audit
+docs/clients.md      # connect Claude Code / Codex / Cursor to the same datapack
 demo/script.md       # 5-minute demo video script
 tests/               # offline tests with a fake Meko transport
 ```
